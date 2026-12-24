@@ -4,6 +4,8 @@ An OpenAI agent that has no skills of its own. It connects to an MCP server, see
 
 The server is [skills-over-mcp-demo](https://github.com/olaservo/skills-over-mcp-demo) by [Ola Hungerford](https://github.com/olaservo). This repository contains only the agent.
 
+The two work together with no extra configuration: the agent connects to `http://127.0.0.1:3000/mcp` by default, which is where Ola's server listens. To run both locally, you need Node.js 22.9 or later, an OpenAI API key, and two terminals.
+
 ## 1. Start Ola's MCP server
 
 ```bash
@@ -14,11 +16,11 @@ npm run build
 npm run start:http
 ```
 
-It listens on `http://127.0.0.1:3000/mcp`.
+It listens on `http://127.0.0.1:3000/mcp`. Leave it running; `Ctrl+C` stops it.
 
 ## 2. Run the agent
 
-In a second terminal, with Node.js 22 or later:
+In a second terminal, outside the server's folder:
 
 ```bash
 git clone https://github.com/Mijura/skills-over-mcp-agent.git
@@ -39,6 +41,16 @@ You: Give me the MCP glossary
 
 Agent: ...
 ```
+
+Each of the demo's listed skills can be triggered by a matching message:
+
+| Message | Skill loaded |
+|---|---|
+| `Give me the MCP glossary` | `mcp-glossary` |
+| `Roll 2d6+3 for me` | `tabletop-dice` |
+| `Write release notes for v1.2.0: added dark mode, fixed a login crash` | `release-notes-writer`, plus its template file |
+
+If you see `Could not connect to http://127.0.0.1:3000/mcp`, the server from step 1 is not running. If port 3000 is taken, start the server with `npm run start:http -- --port 3001` and set `MCP_URL=http://127.0.0.1:3001/mcp` in `.env`.
 
 To use another server that supports the MCP Skills extension, set `MCP_URL` in `.env`.
 
