@@ -27,17 +27,18 @@ git clone https://github.com/Mijura/skills-over-mcp-agent.git
 cd skills-over-mcp-agent
 npm install
 cp .env.example .env   # then add your OPENAI_API_KEY
-npm start -- "Give me the MCP glossary"
+npm start -- "Write release notes for v1.2.0: added dark mode, fixed a login crash"
 ```
 
-The log shows when the skill is loaded:
+The log shows when the skill and its template are loaded:
 
 ```
 [skills/list] tabletop-dice, mcp-glossary, release-notes-writer
 
-You: Give me the MCP glossary
+You: Write release notes for v1.2.0: added dark mode, fixed a login crash
 
-[resources/read] skill://mcp-glossary/SKILL.md
+[resources/read] skill://release-notes-writer/SKILL.md
+[resources/read] skill://release-notes-writer/templates/release-notes-template.md
 
 Agent: ...
 ```
@@ -46,9 +47,9 @@ Each of the demo's listed skills can be triggered by a matching message:
 
 | Message | Skill loaded |
 |---|---|
+| `Write release notes for v1.2.0: added dark mode, fixed a login crash` | `release-notes-writer`, plus its template file |
 | `Give me the MCP glossary` | `mcp-glossary` |
 | `Roll 2d6+3 for me` | `tabletop-dice` |
-| `Write release notes for v1.2.0: added dark mode, fixed a login crash` | `release-notes-writer`, plus its template file |
 
 If you see `Could not connect to http://127.0.0.1:3000/mcp`, the server from step 1 is not running. If port 3000 is taken, start the server with `npm run start:http -- --port 3001` and set `MCP_URL=http://127.0.0.1:3001/mcp` in `.env`.
 

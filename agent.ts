@@ -7,7 +7,9 @@ import OpenAI from "openai";
 
 const MODEL = "gpt-6-luna";
 const MCP_URL = process.env.MCP_URL ?? "http://127.0.0.1:3000/mcp";
-const message = process.argv.slice(2).join(" ") || "Give me the MCP glossary";
+const message =
+  process.argv.slice(2).join(" ") ||
+  "Write release notes for v1.2.0: added dark mode, fixed a login crash";
 
 // 1. Connect to the MCP server.
 const mcp = new Client(
