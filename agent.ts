@@ -1,12 +1,10 @@
 import { fileURLToPath } from "node:url";
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { Client } from "@modelcontextprotocol/client";
 import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { z } from "zod";
+import OpenAI from "openai";
 
-const MODEL = "claude-opus-5-6";
+const MODEL = "gpt-6-luna";
 const message = process.argv.slice(2).join(" ") || "Give me the MCP glossary";
 
 // 1. Connect to Ola's demo server. It runs locally as a child process.
@@ -29,7 +27,7 @@ try {
   const { skills } = await skillsClient.list();
   console.log(`[skills/list] ${skills.map((s) => s.frontmatter.name).join(", ")}`);
 
-  const system = [
+  const instructions = [
     "You are a helpful assistant with access to skills.",
     "When a request matches a skill, load it first and follow its instructions.",
     "",
@@ -39,49 +37,67 @@ try {
 
   // 3. Load: read a skill from the server when the model asks for it. read()
   //    also verifies the file, and throws if it does not match the listing.
-  const loadSkill = betaZodTool({
+  const loadSkillTool: OpenAI.Responses.FunctionTool = {
+    type: "function",
     name: "load_skill",
     description: "Load a skill's instructions, or one of its supporting files.",
-    inputSchema: z.object({
-      name: z.string().describe("Name of an available skill"),
-      file: z
-        .string()
-        .optional()
-        .describe("Relative path of a supporting file. Omit it to load SKILL.md."),
-    }),
-    run: async ({ name, file }) => {
+    strict: true,
+    parameters: {
+      type: "object",
+      properties: {
+        name: { type: "string", enum: skills.map((s) => s.frontmatter.name) },
+        file: {
+          type: ["string", "null"],
+          description: "Relative path of a supporting file, or null for SKILL.md.",
+        },
+      },
+      required: ["name", "file"],
+      additionalProperties: false,
+    },
+  };
+
+  async function loadSkill(json: string): Promise<string> {
+    try {
+      const { name, file } = JSON.parse(json) as { name: string; file: string | null };
       const skill = skills.find((s) => s.frontmatter.name === name);
-      if (!skill) throw new Error(`Unknown skill: ${name}`);
-      const content = await skillsClient.read(skill, file);
+      if (!skill) return `Unknown skill: ${name}`;
+      const content = await skillsClient.read(skill, file ?? undefined);
       console.log(`[resources/read] ${content.uri} (verified: ${content.verified})`);
       return content.text ?? "This file is not text.";
-    },
-  });
-
-  // 4. Run the agent loop until the model has its answer.
-  console.log(`\nYou: ${message}\n`);
-  const reply = await new Anthropic().beta.messages.toolRunner({
-    model: MODEL,
-    max_tokens: 16000,
-    max_iterations: 8,
-    output_config: { effort: "low" },
-    // If a safety classifier declines a request, retry it on another model.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    thread: false,
-    system,
-    tools: [loadSkill],
-    messages: [{ role: "user", content: message }],
-  });
-
-  const answer = reply.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-  console.log(`\nAgent: ${answer || `(no answer, stop reason: ${reply.stop_reason})`}`);
-} catch (error) {
-  if (error instanceof Anthropic.AuthenticationError) {
-    console.error("Claude rejected the credentials. See Setup in the README.");
-  } else {
-    console.error(error instanceof Error ? error.message : error);
+    } catch (error) {
+      return `Could not load the skill: ${(error as Error).message}`;
+    }
   }
+
+  // 4. The agent loop: call the model until it answers without a tool call.
+  console.log(`\nYou: ${message}\n`);
+  const openai = new OpenAI();
+  const input: OpenAI.Responses.ResponseInput = [{ role: "user", content: message }];
+  let answer = "";
+
+  for (let step = 0; step < 8 && !answer; step++) {
+    const response = await openai.responses.create({
+      model: MODEL,
+      instructions,
+      input,
+      tools: [loadSkillTool],
+    });
+    input.push(...(response.output as OpenAI.Responses.ResponseInput));
+
+    const calls = response.output.filter((item) => item.type === "function_call");
+    for (const call of calls) {
+      input.push({
+        type: "function_call_output",
+        call_id: call.call_id,
+        output: await loadSkill(call.arguments),
+      });
+    }
+    if (calls.length === 0) answer = response.output_text || "(empty answer)";
+  }
+
+  console.log(`\nAgent: ${answer || "(stopped after 8 steps)"}`);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 } finally {
   await mcp.close();

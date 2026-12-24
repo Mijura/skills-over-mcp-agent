@@ -1,6 +1,6 @@
 # Skills over MCP: a small agent
 
-A Claude agent that has no skills on its own filesystem. It discovers them on an MCP server and loads one when a message needs it.
+An OpenAI agent that has no skills on its own filesystem. It discovers them on an MCP server and loads one when a message needs it.
 
 The skills come from [skills-over-mcp-demo](https://github.com/olaservo/skills-over-mcp-demo) by [Ola Hungerford](https://github.com/olaservo). `npm install` fetches that server from GitHub, and the agent starts it for you.
 
@@ -12,7 +12,7 @@ You need Node.js 22 or later and git.
 git clone https://github.com/Mijura/skills-over-mcp-agent.git
 cd skills-over-mcp-agent
 npm install
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+cp .env.example .env   # then add your OPENAI_API_KEY
 ```
 
 ## Run
@@ -40,7 +40,7 @@ npm start -- "Roll 2d6+3"
 npm start -- "Write release notes: added dark mode, removed the v1 API"
 ```
 
-Each run calls the Claude API, which is billed to your account.
+Each run calls the OpenAI API, which is billed to your account. The model is set at the top of `agent.ts`.
 
 ## How it works
 
