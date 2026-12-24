@@ -1,0 +1,25 @@
+{
+  "name": "skills-over-mcp-agent",
+  "version": "0.1.0",
+  "description": "A small Claude agent that loads skills from an MCP server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx agent.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "skills-over-mcp-demo": "github:olaservo/skills-over-mcp-demo#092032a",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}
