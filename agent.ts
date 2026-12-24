@@ -1,4 +1,7 @@
-import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import {
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
 import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
 import OpenAI from "openai";
 
@@ -22,7 +25,9 @@ try {
 // 2. Discover: the model gets only the names and descriptions of the skills.
 const server = new SkillsClient(mcp);
 const { skills } = await server.list();
-console.log(`[skills/list] ${skills.map((s) => s.frontmatter.name).join(", ")}`);
+console.log(
+  `[skills/list] ${skills.map((s) => s.frontmatter.name).join(", ")}`,
+);
 
 const instructions = `When a request matches a skill, load it first and follow it.
 Skills:
@@ -37,7 +42,10 @@ const loadSkillTool: OpenAI.Responses.FunctionTool = {
     type: "object",
     properties: {
       name: { type: "string", enum: skills.map((s) => s.frontmatter.name) },
-      file: { type: ["string", "null"], description: "Supporting file, or null for SKILL.md" },
+      file: {
+        type: ["string", "null"],
+        description: "Supporting file, or null for SKILL.md",
+      },
     },
     required: ["name", "file"],
     additionalProperties: false,
@@ -59,7 +67,9 @@ async function loadSkill(json: string): Promise<string> {
 
 // 4. Agent loop: call the model until it answers without a tool call.
 const openai = new OpenAI();
-const input: OpenAI.Responses.ResponseInput = [{ role: "user", content: message }];
+const input: OpenAI.Responses.ResponseInput = [
+  { role: "user", content: message },
+];
 console.log(`\nYou: ${message}\n`);
 
 for (let step = 0; step < 8; step++) {
