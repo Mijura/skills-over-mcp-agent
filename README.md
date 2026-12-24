@@ -1,23 +1,30 @@
 # Skills over MCP: a small agent
 
-An OpenAI agent that has no skills on its own filesystem. It discovers them on an MCP server and loads one when a message needs it.
+An OpenAI agent that has no skills of its own. It connects to an MCP server, sees which skills it offers, and loads one when a message needs it.
 
-The skills come from [skills-over-mcp-demo](https://github.com/olaservo/skills-over-mcp-demo) by [Ola Hungerford](https://github.com/olaservo). `npm install` fetches that server from GitHub, and the agent starts it for you.
+The server is [skills-over-mcp-demo](https://github.com/olaservo/skills-over-mcp-demo) by [Ola Hungerford](https://github.com/olaservo). This repository contains only the agent.
 
-## Setup
+## 1. Start Ola's MCP server
 
-You need Node.js 22 or later and git.
+```bash
+git clone https://github.com/olaservo/skills-over-mcp-demo.git
+cd skills-over-mcp-demo
+npm install
+npm run build
+npm run start:http
+```
+
+It listens on `http://127.0.0.1:3000/mcp`.
+
+## 2. Run the agent
+
+In a second terminal, with Node.js 22 or later:
 
 ```bash
 git clone https://github.com/Mijura/skills-over-mcp-agent.git
 cd skills-over-mcp-agent
 npm install
 cp .env.example .env   # then add your OPENAI_API_KEY
-```
-
-## Run
-
-```bash
 npm start -- "Give me the MCP glossary"
 ```
 
@@ -28,19 +35,12 @@ The log shows when the skill is loaded:
 
 You: Give me the MCP glossary
 
-[resources/read] skill://mcp-glossary/SKILL.md (verified: true)
+[resources/read] skill://mcp-glossary/SKILL.md
 
 Agent: ...
 ```
 
-Other messages to try:
-
-```bash
-npm start -- "Roll 2d6+3"
-npm start -- "Write release notes: added dark mode, removed the v1 API"
-```
-
-Each run calls the OpenAI API, which is billed to your account. The model is set at the top of `agent.ts`.
+To use another server that supports the MCP Skills extension, set `MCP_URL` in `.env`.
 
 ## How it works
 
@@ -48,7 +48,7 @@ Everything is in [`agent.ts`](agent.ts):
 
 1. **Connect** to the MCP server.
 2. **Discover** its skills with `skills/list`. The model sees only their names and descriptions.
-3. **Load** a skill with `resources/read` when the model calls the `load_skill` tool. The MCP SDK checks the file's size and digest against the listing.
+3. **Load** a skill with `resources/read` when the model calls the `load_skill` tool.
 4. **Answer** by following the loaded instructions.
 
 ## Learn more
