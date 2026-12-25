@@ -1,19 +1,19 @@
 {
   "name": "skills-over-mcp-agent",
   "version": "0.1.0",
-  "description": "A small OpenAI agent that loads skills from an MCP server",
+  "description": "A small Mozaik agent that loads skills from an MCP server",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsx --env-file-if-exists=.env agent.ts",
+    "start": "tsx --env-file-if-exists=.env src/index.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=22.9"
   },
   "dependencies": {
+    "@jigjoy/mozaik-agent": "^0.4.0",
     "@modelcontextprotocol/client": "^2.6.0",
-    "openai": "^7.82.1",
     "tsx": "^4.23.16"
   },
   "devDependencies": {
