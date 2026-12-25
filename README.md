@@ -1,6 +1,6 @@
 # Skills over MCP: a small agent
 
-An OpenAI agent that has no skills of its own. It connects to an MCP server, sees which skills it offers, and loads one when a message needs it.
+An agent built with [Mozaik Agent](https://github.com/jigjoy-ai/mozaik-agent) that has no skills of its own. It connects to an MCP server, sees which skills it offers, and loads one when a message needs it.
 
 The server is [skills-over-mcp-demo](https://github.com/olaservo/skills-over-mcp-demo) by [Ola Hungerford](https://github.com/olaservo). This repository contains only the agent.
 
@@ -57,14 +57,20 @@ To use another server that supports the MCP Skills extension, set `MCP_URL` in `
 
 ## How it works
 
-Everything is in [`agent.ts`](agent.ts):
-
 1. **Connect** to the MCP server.
 2. **Discover** its skills with `skills/list`. The model sees only their names and descriptions.
 3. **Load** a skill with `resources/read` when the model calls the `load_skill` tool.
 4. **Answer** by following the loaded instructions.
 
+| File | Role |
+|---|---|
+| [`src/index.ts`](src/index.ts) | Connects the pieces and prints the answer |
+| [`src/skill-library.ts`](src/skill-library.ts) | Lists and reads the skills on the MCP server |
+| [`src/load-skill-tool.ts`](src/load-skill-tool.ts) | The `load_skill` tool |
+| [`src/skill-agent.ts`](src/skill-agent.ts) | The agent: each inference and tool call is an instruction in a Mozaik loop |
+
 ## Learn more
 
+- [Mozaik Agent](https://github.com/jigjoy-ai/mozaik-agent), the agent harness used here
 - [Skills over MCP](https://www.youtube.com/watch?v=3oHLjC3wZNE), a talk by Ola Hungerford
 - [SEP-2640: Skills Extension](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2640-skills-extension.md)

@@ -7,5 +7,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["agent.ts"]
+  "include": ["src"]
 }
